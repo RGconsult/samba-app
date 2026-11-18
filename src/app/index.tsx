@@ -4,12 +4,13 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { BrandCarousel } from '@/components/brand-carousel';
 import { BrandIcon } from '@/components/brand-icon';
-import { BRAND_LIST } from '@/constants/brands';
+import { useAppData } from '@/context/app-data-context';
 import { useAppTheme } from '@/context/theme-context';
 import { accentForTheme } from '@/utils/color';
 
 export default function LandingScreen() {
   const router = useRouter();
+  const { app, brands } = useAppData();
   const { isDark, tokens } = useAppTheme();
   const eyebrowColor = isDark ? '#F2BB55' : '#B87A1E';
 
@@ -17,9 +18,11 @@ export default function LandingScreen() {
     <View style={[styles.container, { backgroundColor: tokens.background }]}>
       <SafeAreaView style={styles.safeArea} edges={['bottom']}>
         <View style={styles.intro}>
-          <Text style={[styles.eyebrow, { color: eyebrowColor }]}>KIBAGABAGA · KIGALI</Text>
+          {app.locationLabel ? (
+            <Text style={[styles.eyebrow, { color: eyebrowColor }]}>{app.locationLabel}</Text>
+          ) : null}
           <View style={styles.serviceList}>
-            {BRAND_LIST.map((brand) => {
+            {brands.map((brand) => {
               const accent = accentForTheme(brand.colors.primary, isDark);
               return (
                 <Pressable

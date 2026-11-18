@@ -1,6 +1,6 @@
 import type { ImageSourcePropType } from 'react-native';
 
-export type BrandId = 'supermarket' | 'pizza' | 'chicken' | 'burger' | 'snacks' | 'salad' | 'coffee' | 'drinks';
+export type BrandId = 'pizza' | 'chicken' | 'burger' | 'snacks' | 'salad' | 'coffee' | 'drinks';
 
 export interface Brand {
   id: BrandId;
@@ -28,18 +28,6 @@ export interface Brand {
 }
 
 export const BRANDS: Record<BrandId, Brand> = {
-  supermarket: {
-    id: 'supermarket',
-    name: 'Samba Supermarket',
-    shortName: 'Supermarket',
-    tagline: 'Fresh groceries & everyday essentials',
-    route: '/supermarket',
-    iconFamily: 'Ionicons',
-    iconName: 'cart',
-    colors: { primary: '#0B6E4F', secondary: '#F2A413', gradient: ['#0E8C63', '#0A4A34'] },
-    photo: require('@/assets/images/supermarket1.jpg'),
-    heroPhoto: require('@/assets/images/supermarket2.jpg'),
-  },
   pizza: {
     id: 'pizza',
     name: 'Samba Pizza',
@@ -135,7 +123,6 @@ export const BRANDS: Record<BrandId, Brand> = {
 };
 
 export const BRAND_LIST: Brand[] = [
-  BRANDS.supermarket,
   BRANDS.pizza,
   BRANDS.chicken,
   BRANDS.burger,

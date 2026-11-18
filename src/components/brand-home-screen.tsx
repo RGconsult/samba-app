@@ -2,24 +2,25 @@ import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
+import { AnnouncementCarousel } from '@/components/announcement-carousel';
 import { BrandBanner } from '@/components/brand-banner';
 import { BrandIcon } from '@/components/brand-icon';
-import { OrderPromoBanner } from '@/components/order-promo-banner';
-import { BRANDS, type BrandId } from '@/constants/brands';
-import { MENU_ITEMS } from '@/constants/menu-items';
+import { useBrand } from '@/context/app-data-context';
 import { useAppTheme } from '@/context/theme-context';
+import { useMenu } from '@/lib/catalog';
 import { accentForTheme } from '@/utils/color';
 
 function formatPrice(price: number) {
   return `RWF ${price.toLocaleString()}`;
 }
 
-export function BrandHomeScreen({ brandId }: { brandId: BrandId }) {
-  const brand = BRANDS[brandId];
+export function BrandHomeScreen({ brandId }: { brandId: string }) {
+  const brand = useBrand(brandId)!;
   const router = useRouter();
   const { tokens, isDark } = useAppTheme();
   const accent = accentForTheme(brand.colors.primary, isDark);
-  const popularItems = MENU_ITEMS[brandId].slice(0, 3);
+  const popularItems = (useMenu(brandId).items ?? []).slice(0, 3);
+  const openMenu = () => router.navigate({ pathname: '/[shop]/menu', params: { shop: brandId } });
 
   return (
     <ScrollView style={[styles.container, { backgroundColor: tokens.background }]} contentContainerStyle={styles.content}>
@@ -29,15 +30,17 @@ export function BrandHomeScreen({ brandId }: { brandId: BrandId }) {
         <Text style={styles.heroTagline}>{brand.tagline}</Text>
       </BrandBanner>
 
-      <OrderPromoBanner brand={brand} accentColor={accent} />
+      {brand.announcements.length > 0 && (
+        <View style={styles.announcementSection}>
+          <Text style={[styles.announcementLabel, { color: tokens.textSecondary }]}>Announcements</Text>
+          <AnnouncementCarousel items={brand.announcements} accentColor={accent} ctaLabel="View menu" onPressCta={openMenu} />
+        </View>
+      )}
 
       <View style={styles.popularSection}>
         <View style={styles.popularHeader}>
           <Text style={[styles.popularTitle, { color: tokens.text }]}>Popular picks</Text>
-          <Pressable
-            style={styles.seeAllButton}
-            onPress={() => router.push(`${brand.route}/menu` as never)}
-            hitSlop={8}>
+          <Pressable style={styles.seeAllButton} onPress={openMenu} hitSlop={8}>
             <Text style={[styles.seeAllText, { color: accent }]}>See full menu</Text>
             <Ionicons name="arrow-forward" size={14} color={accent} />
           </Pressable>
@@ -73,6 +76,8 @@ const styles = StyleSheet.create({
   heroImage: { borderRadius: 24 },
   heroTitle: { color: '#fff', fontSize: 22, fontWeight: '800' },
   heroTagline: { color: 'rgba(255,255,255,0.85)', fontSize: 13 },
+  announcementSection: { marginTop: 8, gap: 8 },
+  announcementLabel: { fontSize: 11, fontWeight: '700', letterSpacing: 1, textTransform: 'uppercase', paddingHorizontal: 16 },
   popularSection: { marginTop: 24, paddingHorizontal: 16, gap: 12 },
   popularHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   popularTitle: { fontSize: 17, fontWeight: '800' },

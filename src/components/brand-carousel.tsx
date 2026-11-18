@@ -14,7 +14,7 @@ import {
 
 import { BrandBanner } from '@/components/brand-banner';
 import { BrandIcon } from '@/components/brand-icon';
-import { BRAND_LIST, type Brand } from '@/constants/brands';
+import { useAppData, type Brand } from '@/context/app-data-context';
 import { useAppTheme } from '@/context/theme-context';
 
 const { width: SCREEN_WIDTH } = Dimensions.get('window');
@@ -48,6 +48,7 @@ function Slide({ brand, onPress }: { brand: Brand; onPress: () => void }) {
 
 export function BrandCarousel() {
   const router = useRouter();
+  const { brands } = useAppData();
   const { isDark } = useAppTheme();
   const dotColor = isDark ? 'rgba(255,255,255,0.3)' : 'rgba(0,0,0,0.2)';
   const dotActiveColor = isDark ? '#ffffff' : '#1a1a1a';
@@ -63,9 +64,9 @@ export function BrandCarousel() {
   const startAutoplay = useCallback(() => {
     if (timerRef.current) clearInterval(timerRef.current);
     timerRef.current = setInterval(() => {
-      goTo((indexRef.current + 1) % BRAND_LIST.length);
+      goTo((indexRef.current + 1) % brands.length);
     }, AUTOPLAY_MS);
-  }, [goTo]);
+  }, [goTo, brands.length]);
 
   useEffect(() => {
     startAutoplay();
@@ -84,7 +85,7 @@ export function BrandCarousel() {
     <View style={styles.wrapper}>
       <FlatList
         ref={listRef}
-        data={BRAND_LIST}
+        data={brands}
         keyExtractor={(item) => item.id}
         horizontal
         pagingEnabled
@@ -102,7 +103,7 @@ export function BrandCarousel() {
         )}
       />
       <View style={styles.dots}>
-        {BRAND_LIST.map((brand, i) => (
+        {brands.map((brand, i) => (
           <Pressable key={brand.id} onPress={() => goTo(i)} hitSlop={8}>
             <View
               style={[

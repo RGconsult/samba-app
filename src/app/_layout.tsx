@@ -6,6 +6,7 @@ import * as SplashScreen from 'expo-splash-screen';
 
 import { BrandLogo } from '@/components/brand-logo';
 import { HeaderActions } from '@/components/header-actions';
+import { AppDataProvider } from '@/context/app-data-context';
 import { CartProvider } from '@/context/cart-context';
 import { FulfillmentProvider } from '@/context/fulfillment-context';
 import { AppThemeProvider, useAppTheme } from '@/context/theme-context';
@@ -34,14 +35,7 @@ function RootNavigator() {
             headerRight: () => <HeaderActions tintColor={headerTint} />,
           }}
         />
-        <Stack.Screen name="supermarket" options={{ headerShown: false }} />
-        <Stack.Screen name="pizza" options={{ headerShown: false }} />
-        <Stack.Screen name="chicken" options={{ headerShown: false }} />
-        <Stack.Screen name="burger" options={{ headerShown: false }} />
-        <Stack.Screen name="snacks" options={{ headerShown: false }} />
-        <Stack.Screen name="salad" options={{ headerShown: false }} />
-        <Stack.Screen name="coffee" options={{ headerShown: false }} />
-        <Stack.Screen name="drinks" options={{ headerShown: false }} />
+        <Stack.Screen name="[shop]" options={{ headerShown: false }} />
       </Stack>
     </>
   );
@@ -62,11 +56,13 @@ export default function RootLayout() {
 
   return (
     <AppThemeProvider>
-      <CartProvider>
-        <FulfillmentProvider>
-          <RootNavigator />
-        </FulfillmentProvider>
-      </CartProvider>
+      <AppDataProvider>
+        <CartProvider>
+          <FulfillmentProvider>
+            <RootNavigator />
+          </FulfillmentProvider>
+        </CartProvider>
+      </AppDataProvider>
     </AppThemeProvider>
   );
 }

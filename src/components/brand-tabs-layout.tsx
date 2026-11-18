@@ -7,14 +7,14 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { BrandIcon } from '@/components/brand-icon';
 import { BrandLogo } from '@/components/brand-logo';
 import { HeaderActions } from '@/components/header-actions';
-import { BRANDS, type BrandId } from '@/constants/brands';
+import { useBrand } from '@/context/app-data-context';
 import { useCart } from '@/context/cart-context';
 import { useAppTheme } from '@/context/theme-context';
 import { accentForTheme, hexToRgba, mixColor } from '@/utils/color';
 
 const TAB_ICON_SIZE = 24;
 
-function TabIconPill({ focused, color, tintColor, children }: { focused: boolean; color: string; tintColor: string; children: ReactNode }) {
+function TabIconPill({ focused, tintColor, children }: { focused: boolean; tintColor: string; children: ReactNode }) {
   return (
     <View style={[styles.tabIconWrap, focused && { backgroundColor: hexToRgba(tintColor, 0.16) }]}>
       {children}
@@ -23,13 +23,13 @@ function TabIconPill({ focused, color, tintColor, children }: { focused: boolean
 }
 
 /**
- * Shared Tabs config for a division: Home / Menu / Cart. The header and tab
- * bar are tinted with a wash of the brand's own color (not plain white) and
+ * Shared Tabs config for a shop: Home / Menu / Cart. The header and tab
+ * bar are tinted with a wash of the shop's own color (not plain white) and
  * carry a matching accent border, so the logo and icons read as part of the
  * bar's own design rather than a picture dropped on a generic one.
  */
-export function BrandTabsLayout({ brandId }: { brandId: BrandId }) {
-  const brand = BRANDS[brandId];
+export function BrandTabsLayout({ brandId }: { brandId: string }) {
+  const brand = useBrand(brandId)!;
   const router = useRouter();
   const { totalCount } = useCart();
   const { isDark, tokens } = useAppTheme();
@@ -44,10 +44,17 @@ export function BrandTabsLayout({ brandId }: { brandId: BrandId }) {
     </Pressable>
   );
 
+  // Home leaves the shop for the landing screen (a screen of the root stack, so `dismissTo` pops back to it).
+  // Menu → Home and Cart → Menu switch tabs within this shop: `dismissTo` can't do that — it only pops stack
+  // screens, and these tabs all live on one stack screen — so they navigate to the tab instead.
+  const toTab = (tab: 'index' | 'menu') => () =>
+    router.navigate({ pathname: tab === 'index' ? '/[shop]' : '/[shop]/menu', params: { shop: brandId } });
+
   return (
     <>
       <StatusBar style={isDark ? 'light' : 'dark'} />
       <Tabs
+        backBehavior="history"
         screenOptions={{
           headerStyle: { backgroundColor: barBase },
           headerShadowVisible: false,
@@ -66,7 +73,7 @@ export function BrandTabsLayout({ brandId }: { brandId: BrandId }) {
             title: 'Home',
             headerLeft: backButton(() => router.dismissTo('/')),
             tabBarIcon: ({ color, focused }) => (
-              <TabIconPill focused={focused} color={color} tintColor={accent}>
+              <TabIconPill focused={focused} tintColor={accent}>
                 <Ionicons name="home-outline" size={TAB_ICON_SIZE} color={color} />
               </TabIconPill>
             ),
@@ -76,9 +83,9 @@ export function BrandTabsLayout({ brandId }: { brandId: BrandId }) {
           name="menu"
           options={{
             title: 'Menu',
-            headerLeft: backButton(() => router.dismissTo(brand.route)),
+            headerLeft: backButton(toTab('index')),
             tabBarIcon: ({ color, focused }) => (
-              <TabIconPill focused={focused} color={color} tintColor={accent}>
+              <TabIconPill focused={focused} tintColor={accent}>
                 <BrandIcon brand={brand} size={TAB_ICON_SIZE} color={color} />
               </TabIconPill>
             ),
@@ -88,10 +95,10 @@ export function BrandTabsLayout({ brandId }: { brandId: BrandId }) {
           name="cart"
           options={{
             title: 'Cart',
-            headerLeft: backButton(() => router.dismissTo(`${brand.route}/menu` as never)),
+            headerLeft: backButton(toTab('menu')),
             tabBarBadge: totalCount > 0 ? totalCount : undefined,
             tabBarIcon: ({ color, focused }) => (
-              <TabIconPill focused={focused} color={color} tintColor={accent}>
+              <TabIconPill focused={focused} tintColor={accent}>
                 <Ionicons name="cart-outline" size={TAB_ICON_SIZE} color={color} />
               </TabIconPill>
             ),

@@ -8,8 +8,8 @@ import { useAppTheme } from '@/context/theme-context';
 /**
  * The real, functional Delivery/Pickup/Eat-in picker — writes to the shared
  * fulfillment context. Only used inside the checkout sheet now; Home shows
- * an `OrderPromoBanner` instead, so the only place a choice actually takes
- * effect is at checkout.
+ * an `AnnouncementCarousel` instead, so the only place a choice actually
+ * takes effect is at checkout.
  *
  * `inset` adds the component's own horizontal/top padding — turn it off when
  * the parent already provides its own padding (e.g. inside a modal sheet).

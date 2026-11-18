@@ -11,7 +11,7 @@ import {
   type ViewStyle,
 } from 'react-native';
 
-import type { Brand } from '@/constants/brands';
+import type { Brand } from '@/context/app-data-context';
 
 /**
  * Full-bleed banner for a brand: a photo with a bottom-to-top dark gradient

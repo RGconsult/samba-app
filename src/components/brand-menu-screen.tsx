@@ -1,11 +1,11 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useMemo, useState } from 'react';
-import { Dimensions, FlatList, Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Dimensions, FlatList, Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { BRANDS, type BrandId } from '@/constants/brands';
-import { MENU_ITEMS, type MenuItem } from '@/constants/menu-items';
 import { useCart } from '@/context/cart-context';
 import { useAppTheme } from '@/context/theme-context';
+import { useMenu, type MenuItem } from '@/lib/catalog';
 import { accentForTheme } from '@/utils/color';
 
 const { width: SCREEN_WIDTH } = Dimensions.get('window');
@@ -20,7 +20,7 @@ function formatPrice(price: number) {
 
 export function BrandMenuScreen({ brandId }: { brandId: BrandId }) {
   const brand = BRANDS[brandId];
-  const items = MENU_ITEMS[brandId];
+  const { items = [], error, isLoading, reload } = useMenu(brandId);
   const { items: cartItems, addItem, incrementItem, decrementItem } = useCart();
   const { tokens, isDark } = useAppTheme();
   const accent = accentForTheme(brand.colors.primary, isDark);
@@ -28,6 +28,28 @@ export function BrandMenuScreen({ brandId }: { brandId: BrandId }) {
   const categories = useMemo(() => ['All', ...new Set(items.map((item) => item.category))], [items]);
   const [activeCategory, setActiveCategory] = useState('All');
   const filteredItems = activeCategory === 'All' ? items : items.filter((item) => item.category === activeCategory);
+
+  if (items.length === 0) {
+    return (
+      <View style={[styles.container, styles.centered, { backgroundColor: tokens.background }]}>
+        {isLoading ? (
+          <ActivityIndicator color={accent} />
+        ) : (
+          <>
+            <Ionicons name={error ? 'cloud-offline-outline' : 'restaurant-outline'} size={44} color={tokens.border} />
+            <Text style={[styles.emptyText, { color: tokens.textSecondary }]}>
+              {error ? "We couldn't load the menu." : 'The menu is coming soon.'}
+            </Text>
+            {error && (
+              <Pressable style={[styles.retryButton, { backgroundColor: accent }]} onPress={reload}>
+                <Text style={styles.addButtonText}>Try again</Text>
+              </Pressable>
+            )}
+          </>
+        )}
+      </View>
+    );
+  }
 
   return (
     <View style={[styles.container, { backgroundColor: tokens.background }]}>
@@ -133,6 +155,9 @@ function ProductCard({
 
 const styles = StyleSheet.create({
   container: { flex: 1 },
+  centered: { alignItems: 'center', justifyContent: 'center', gap: 12, padding: 24 },
+  emptyText: { fontSize: 14, textAlign: 'center' },
+  retryButton: { borderRadius: 999, paddingVertical: 10, paddingHorizontal: 22 },
   categoryBarWrap: { flexGrow: 0, flexShrink: 0, height: 62, borderBottomWidth: 1 },
   categoryBar: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 16 },
   categoryPill: {

@@ -1,7 +1,7 @@
 import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from 'react';
 
 import type { BrandId } from '@/constants/brands';
-import type { MenuItem } from '@/constants/menu-items';
+import type { MenuItem } from '@/lib/catalog';
 
 export interface CartItem extends MenuItem {
   brandId: BrandId;
