@@ -15,10 +15,12 @@ export function BrandIcon({
   size?: number;
   color?: ColorValue;
 }) {
+  const iconColor = color === null || typeof color === 'number' ? undefined : color;
+
   // The icon is typed in the dashboard; an unknown name falls back to a generic shop icon.
   if (!isIconName(brand.iconFamily, brand.iconName)) {
-    return <Ionicons name="storefront-outline" size={size} color={color} />;
+    return <Ionicons name="storefront-outline" size={size} color={iconColor} />;
   }
   const Icon = ICON_FAMILIES[brand.iconFamily] as any;
-  return <Icon name={brand.iconName} size={size} color={color} />;
+  return <Icon name={brand.iconName} size={size} color={iconColor} />;
 }

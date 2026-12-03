@@ -2,7 +2,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { Tabs, useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import type { ReactNode } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { type ColorValue, Pressable, StyleSheet, View } from 'react-native';
 
 import { BrandIcon } from '@/components/brand-icon';
 import { BrandLogo } from '@/components/brand-logo';
@@ -13,6 +13,10 @@ import { useAppTheme } from '@/context/theme-context';
 import { accentForTheme, hexToRgba, mixColor } from '@/utils/color';
 
 const TAB_ICON_SIZE = 24;
+
+function toIconColor(color: ColorValue) {
+  return color === null || typeof color === 'number' ? undefined : color;
+}
 
 function TabIconPill({ focused, tintColor, children }: { focused: boolean; tintColor: string; children: ReactNode }) {
   return (
@@ -74,7 +78,7 @@ export function BrandTabsLayout({ brandId }: { brandId: string }) {
             headerLeft: backButton(() => router.dismissTo('/')),
             tabBarIcon: ({ color, focused }) => (
               <TabIconPill focused={focused} tintColor={accent}>
-                <Ionicons name="home-outline" size={TAB_ICON_SIZE} color={color} />
+                <Ionicons name="home-outline" size={TAB_ICON_SIZE} color={toIconColor(color)} />
               </TabIconPill>
             ),
           }}
@@ -99,7 +103,7 @@ export function BrandTabsLayout({ brandId }: { brandId: string }) {
             tabBarBadge: totalCount > 0 ? totalCount : undefined,
             tabBarIcon: ({ color, focused }) => (
               <TabIconPill focused={focused} tintColor={accent}>
-                <Ionicons name="cart-outline" size={TAB_ICON_SIZE} color={color} />
+                <Ionicons name="cart-outline" size={TAB_ICON_SIZE} color={toIconColor(color)} />
               </TabIconPill>
             ),
           }}
