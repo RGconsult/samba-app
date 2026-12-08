@@ -1,5 +1,7 @@
+const FALLBACK_HEX = '#D2232A';
+
 function hexToRgb(hex: string) {
-  const clean = hex.replace('#', '');
+  const clean = /^#[0-9a-fA-F]{6}$/.test(hex) ? hex.slice(1) : FALLBACK_HEX.slice(1);
   const bigint = parseInt(clean, 16);
   return { r: (bigint >> 16) & 255, g: (bigint >> 8) & 255, b: bigint & 255 };
 }

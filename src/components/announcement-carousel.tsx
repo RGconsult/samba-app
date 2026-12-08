@@ -1,7 +1,6 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import {
-  Dimensions,
   FlatList,
   type NativeScrollEvent,
   type NativeSyntheticEvent,
@@ -9,25 +8,22 @@ import {
   Pressable,
   StyleSheet,
   Text,
+  useWindowDimensions,
   View,
 } from 'react-native';
 
-import type { Announcement } from '@/constants/announcements';
+import type { Announcement } from '@/context/app-data-context';
 import { useAppTheme } from '@/context/theme-context';
+import { ionicon } from '@/lib/api';
 import { hexToRgba } from '@/utils/color';
 
-const { width: SCREEN_WIDTH } = Dimensions.get('window');
 const CARD_MARGIN = 16;
 const CARD_GAP = 14;
-const CARD_WIDTH = SCREEN_WIDTH - CARD_MARGIN * 2 - 24;
-const SNAP_INTERVAL = CARD_WIDTH + CARD_GAP;
 const AUTOPLAY_MS = 4500;
 
 /**
- * Auto-sliding announcements/promotions banner — replaces the old single
- * static "Order Online" promo banner so multiple promos, new-item call-outs,
- * and other things the client should see can rotate through the same slot.
- * Each card carries its own CTA to wherever it's relevant (the section's menu).
+ * Auto-sliding announcements/promotions banner — fed directly from the shop's
+ * active announcements in the database. Each card carries a CTA to the shop's menu.
  */
 export function AnnouncementCarousel({
   items,
@@ -40,15 +36,22 @@ export function AnnouncementCarousel({
   ctaLabel: string;
   onPressCta: () => void;
 }) {
+  const { width: screenWidth } = useWindowDimensions();
+  const cardWidth = Math.max(240, screenWidth - CARD_MARGIN * 2 - (items.length > 1 ? 24 : 0));
+  const snapInterval = cardWidth + CARD_GAP;
+
   const { tokens, isDark } = useAppTheme();
   const listRef = useRef<FlatList<Announcement>>(null);
   const [activeIndex, setActiveIndex] = useState(0);
   const indexRef = useRef(0);
   const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
-  const goTo = useCallback((index: number) => {
-    listRef.current?.scrollToOffset({ offset: index * SNAP_INTERVAL, animated: true });
-  }, []);
+  const goTo = useCallback(
+    (index: number) => {
+      listRef.current?.scrollToOffset({ offset: index * snapInterval, animated: true });
+    },
+    [snapInterval],
+  );
 
   const startAutoplay = useCallback(() => {
     if (timerRef.current) clearInterval(timerRef.current);
@@ -66,7 +69,7 @@ export function AnnouncementCarousel({
   }, [startAutoplay]);
 
   const handleScroll = (e: NativeSyntheticEvent<NativeScrollEvent>) => {
-    const index = Math.round(e.nativeEvent.contentOffset.x / SNAP_INTERVAL);
+    const index = Math.max(0, Math.min(items.length - 1, Math.round(e.nativeEvent.contentOffset.x / snapInterval)));
     indexRef.current = index;
     setActiveIndex(index);
   };
@@ -78,10 +81,11 @@ export function AnnouncementCarousel({
         data={items}
         keyExtractor={(item) => item.id}
         horizontal
-        pagingEnabled
+        pagingEnabled={false}
         showsHorizontalScrollIndicator={false}
         decelerationRate="fast"
-        snapToInterval={SNAP_INTERVAL}
+        snapToInterval={snapInterval}
+        snapToAlignment="start"
         contentContainerStyle={{ paddingHorizontal: CARD_MARGIN }}
         ItemSeparatorComponent={() => <View style={{ width: CARD_GAP }} />}
         onScrollBeginDrag={() => timerRef.current && clearInterval(timerRef.current)}
@@ -96,7 +100,7 @@ export function AnnouncementCarousel({
             style={[
               styles.card,
               {
-                width: CARD_WIDTH,
+                width: cardWidth,
                 backgroundColor: hexToRgba(accentColor, isDark ? 0.14 : 0.08),
                 borderColor: hexToRgba(accentColor, 0.3),
                 shadowColor: accentColor,
@@ -104,7 +108,7 @@ export function AnnouncementCarousel({
             ]}>
             <View style={styles.headerRow}>
               <View style={[styles.iconWrap, { backgroundColor: accentColor }]}>
-                <Ionicons name={item.icon} size={22} color="#fff" />
+                <Ionicons name={ionicon(item.icon, 'megaphone-outline')} size={22} color="#fff" />
               </View>
               <View style={styles.textCol}>
                 <Text style={[styles.title, { color: tokens.text }]} numberOfLines={2}>

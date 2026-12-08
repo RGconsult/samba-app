@@ -1,16 +1,16 @@
 import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from 'react';
 
-import type { BrandId } from '@/constants/brands';
 import type { MenuItem } from '@/lib/catalog';
 
 export interface CartItem extends MenuItem {
-  brandId: BrandId;
+  /** Shop slug (dynamic, from the backend). */
+  brandId: string;
   qty: number;
 }
 
 interface CartContextValue {
   items: CartItem[];
-  addItem: (item: MenuItem, brandId: BrandId) => void;
+  addItem: (item: MenuItem, brandId: string, quantity?: number) => void;
   incrementItem: (id: string) => void;
   decrementItem: (id: string) => void;
   removeItem: (id: string) => void;
@@ -24,13 +24,14 @@ const CartContext = createContext<CartContextValue | null>(null);
 export function CartProvider({ children }: { children: ReactNode }) {
   const [items, setItems] = useState<CartItem[]>([]);
 
-  const addItem = useCallback((item: MenuItem, brandId: BrandId) => {
+  const addItem = useCallback((item: MenuItem, brandId: string, quantity = 1) => {
+    const qtyToAdd = Math.max(1, Math.round(quantity));
     setItems((prev) => {
       const existing = prev.find((i) => i.id === item.id);
       if (existing) {
-        return prev.map((i) => (i.id === item.id ? { ...i, qty: i.qty + 1 } : i));
+        return prev.map((i) => (i.id === item.id ? { ...i, ...item, qty: i.qty + qtyToAdd } : i));
       }
-      return [...prev, { ...item, brandId, qty: 1 }];
+      return [...prev, { ...item, brandId, qty: qtyToAdd }];
     });
   }, []);
 
